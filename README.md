@@ -14,16 +14,28 @@ An unofficial OpenWrt port for the ipTIME BE5100M (Airoha AN7563PT, 512 MiB RAM,
 
 | Feature | Status |
 |---|---|
-| 4 LAN ports, WAN (DHCP) | Working (WAN verified on a 100 Mbps link only) |
+| 4 LAN ports, WAN (DHCP) | Working |
+| 2.5G WAN (EN8811H) | Working |
 | Wi-Fi 2.4 / 5 GHz | Working (KR regulatory domain) |
-| LEDs (CPU, 2.4G, 5G, WAN, LAN) | Working |
+| NPU Wi-Fi acceleration (AN7552) | Working, on by default |
+| Hardware routing offload (PPE) | Working, on by default |
+| LEDs (CPU, 2.4G, 5G, WAN, LAN), reset and WPS buttons | Working |
+| Stock MAC addresses | Working |
 | USB 3.0 storage (exFAT, vfat, ext4, ntfs3) | Working |
 | LuCI, sysupgrade (keeping settings) | Working |
-| 2.5G WAN negotiation | **Untested**, but 1G working |
-| USB 2.0 devices, long-term stability, throughput | **Untested** |
+| USB 2.0 devices, long-term stability | **Untested** |
 | Critical temperature trip | None defined (no datasheet) |
 
 Tested on a single unit running stock firmware 16.006 only.
+
+### Throughput (NPU on, hardware offload on, 2.5G WAN, TCP)
+
+| Test | Result |
+|---|---|
+| Wi-Fi 5 GHz 160 MHz download (r151) | about 1.78 Gbit/s |
+| Wi-Fi 5 GHz 160 MHz upload (r151) | about 1.0–1.3 Gbit/s |
+| Wired NAT download, PC on a 1 Gbit/s link (r177) | about 950 Mbit/s (link limit) |
+| Wired upload, UDP 20 Mbit/s and TCP 200 Mbit/s, 60 s (r151) | no stall |
 
 ## Downloads
 
@@ -93,7 +105,7 @@ The source is in junkim0215/openwrt. Each release is built from a tag
 
 ```
 git clone https://github.com/junkim0215/openwrt.git && cd openwrt
-git checkout be5100m-rNNN    # e.g. be5100m-r151
+git checkout be5100m-rNNN    # e.g. be5100m-r177
 ./scripts/feeds update -a && ./scripts/feeds install -a
 cp <diffconfig> .config && make defconfig && make -j$(nproc)
 ```
@@ -113,7 +125,8 @@ This port builds on the work of:
   source-built AN7552 NPU firmware for Wi-Fi offload
 - **Pavel Bragin (pabragin)**: the Xiaomi BE5000 build this port is based on
 - **Paulo José Rolim Braga Filho (paulojjj)**: the QDMA reset fix
-  (openwrt/openwrt#26755)
+  (openwrt/openwrt#26755), the warm reboot hang fix and the frame-engine
+  stall monitor fix (pabragin/xiaomi-be5000-openwrt#13, #15)
 - The OpenWrt project
 
 This port was written with the help of Claude (Anthropic), and the changes were tested on real hardware.

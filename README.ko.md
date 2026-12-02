@@ -14,16 +14,28 @@ ipTIME BE5100M(Airoha AN7563PT, 512 MiB RAM, 128 MiB SPI-NAND, MT7992 Wi-Fi, EN8
 
 | 기능 | 상태 |
 |---|---|
-| LAN 4포트, WAN(DHCP) | 동작 (WAN은 100 Mbps 회선에서만 확인) |
+| LAN 4포트, WAN(DHCP) | 동작 |
+| 2.5G WAN(EN8811H) | 동작 |
 | Wi-Fi 2.4 / 5 GHz | 동작 (KR) |
-| LED(CPU, 2.4G, 5G, WAN, LAN) | 동작 |
+| NPU Wi-Fi 가속(AN7552) | 동작, 기본 켜짐 |
+| 하드웨어 라우팅 오프로드(PPE) | 동작, 기본 켜짐 |
+| LED(CPU, 2.4G, 5G, WAN, LAN), 리셋·WPS 버튼 | 동작 |
+| 제조사 MAC 주소 | 동작 |
 | USB 3.0 저장장치 (exFAT, vfat, ext4, ntfs3) | 동작 |
 | LuCI, sysupgrade(설정 유지) | 동작 |
-| 2.5G WAN 연결 | **미확인**, 1G 동작 확인 |
-| USB 2.0 장치, 장시간 안정성, 처리량 | **미확인** |
+| USB 2.0 장치, 장시간 안정성 | **미확인** |
 | critical 온도 트립 | 없음(데이터시트 없음) |
 
 한 대의 기기, 제조사 펌웨어 16.006에서만 확인했습니다.
+
+### 처리량 (NPU 켬, 하드웨어 오프로드 켬, 2.5G WAN, TCP)
+
+| 시험 | 결과 |
+|---|---|
+| Wi-Fi 5 GHz 160 MHz 다운로드 (r151) | 약 1.78 Gbit/s |
+| Wi-Fi 5 GHz 160 MHz 업로드 (r151) | 약 1.0–1.3 Gbit/s |
+| 유선 NAT 다운로드, PC 유선 1 Gbit/s 연결 (r177) | 약 950 Mbit/s (링크 한계) |
+| 유선 업로드 UDP 20 Mbit/s, TCP 200 Mbit/s, 60초 (r151) | 정지 없음 |
 
 ## 다운로드
 
@@ -93,7 +105,7 @@ fw_setenv boot_try 0 && reboot
 
 ```
 git clone https://github.com/junkim0215/openwrt.git && cd openwrt
-git checkout be5100m-rNNN    # 예: be5100m-r151
+git checkout be5100m-rNNN    # 예: be5100m-r177
 ./scripts/feeds update -a && ./scripts/feeds install -a
 cp <diffconfig> .config && make defconfig && make -j$(nproc)
 ```
@@ -109,7 +121,7 @@ cp <diffconfig> .config && make defconfig && make -j$(nproc)
 - **Ray Liu (xinyooo)**: AN7563 기본 지원(핀 컨트롤러, NAND 배드블록 테이블, U-Boot) 및 샤오미(Xiaomi) BE5000 지원 (openwrt/openwrt#23960)
 - **Iscle**: AN7563 이더넷, 스위치, PCIe 및 PPE 포워딩, 그리고 Wi-Fi 오프로딩을 위한 소스 빌드 AN7552 NPU 펌웨어
 - **Pavel Bragin (pabragin)**: 이 포팅의 기반이 된 샤오미 BE5000 빌드
-- **Paulo José Rolim Braga Filho (paulojjj)**: QDMA reset 수정 (openwrt/openwrt#26755)
+- **Paulo José Rolim Braga Filho (paulojjj)**: QDMA reset 수정 (openwrt/openwrt#26755), 웜 재부팅 멈춤 수정과 프레임 엔진 정지 감시 수정 (pabragin/xiaomi-be5000-openwrt#13, #15)
 - OpenWrt 프로젝트
 
 이 포트는 Claude(Anthropic)의 도움을 받아 작성했고, 변경 사항은 실제 기기에서 시험했습니다.
