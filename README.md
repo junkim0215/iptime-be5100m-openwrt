@@ -82,8 +82,8 @@ fw_setenv boot_try 0 && reboot
 ## Known limitations
 
 - The stock reset-button TFTP recovery mode has not been tested. ipTIME Firmware Wizard does not support BE models.
-- About one warm reboot in five to ten (`sysupgrade`, `reboot`) does not come back: all LEDs stay off. If the router has not come back within two minutes, power cycle it; the new image is already written.
-- Heavy CPU-routed traffic may jam the Ethernet frame engine. This bug was found on the Xiaomi BE5000, which this build is based on, so it may affect this router too. It has not been tested here.
+- Releases before r177 sometimes did not come back from a warm reboot. When you upgrade from such a release, the reboot that installs the new image still runs the old one: if the router has not come back within two minutes, power cycle it once; the new image is already written.
+- Heavy forwarding through the CPU (routing offload off, or a VPN on the router) can jam the Ethernet frame engine, as on the Xiaomi BE5000 this build is based on. The driver detects it within about 3 s and resets the frame engine in about 0.1 s; TCP connections survive. If the receive DMA itself is stuck, the driver reboots the router (`echo 0 > /sys/module/airoha_eth/parameters/reboot_on_wedge` turns that off). Routing offload is on by default, so this path carries little traffic; the jam itself has not been reproduced on this router.
 - Only the official `base`, `luci`, `packages`, `routing`, `telephony` and `video` package feeds are kept. Kernel modules that are not in the image cannot be installed with `apk add kmod-…`.
 
 ## Source and building
